@@ -1,0 +1,32 @@
+name: PadControl
+options:
+  bundleIdPrefix: com.zackymaulana
+  deploymentTarget:
+    macOS: "26.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  PadControl:
+    type: application
+    platform: macOS
+    sources:
+      - PadControl
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zackymaulana.padcontrol
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSUIElement: YES
+        ENABLE_APP_SANDBOX: NO
+schemes:
+  PadControl:
+    build:
+      targets:
+        PadControl: all
+    run:
+      config: Debug
