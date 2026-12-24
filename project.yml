@@ -23,10 +23,25 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_LSUIElement: YES
         ENABLE_APP_SANDBOX: NO
+  PadControlTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - PadControlTests
+    dependencies:
+      - target: PadControl
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.zackymaulana.padcontrol.tests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   PadControl:
     build:
       targets:
         PadControl: all
+        PadControlTests: [test]
     run:
       config: Debug
+    test:
+      targets:
+        - PadControlTests
