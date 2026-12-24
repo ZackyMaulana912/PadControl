@@ -17,7 +17,13 @@ struct GestureRecognizer {
     private var state = State.idle
 
     mutating func handle(_ frame: TouchFrame) -> [GestureEvent] {
-        guard let touch = frame.singleTouch else { return finish() }
+        guard !frame.touchesOnSurface.isEmpty else { return finish() }
+        guard let touch = frame.singleTouch else {
+            let events = finish()
+            // Lifting one of two fingers must not start a slide.
+            state = .ignored
+            return events
+        }
 
         switch state {
         case .idle:
