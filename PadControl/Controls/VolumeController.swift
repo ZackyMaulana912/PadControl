@@ -6,6 +6,8 @@ struct VolumeController: LevelControl {
     }
 
     func write(_ level: Float) {
-        AudioOutput.current()?.setVolume(level)
+        guard let output = AudioOutput.current() else { return }
+        output.setVolume(level)
+        output.setMuted(level == 0)
     }
 }

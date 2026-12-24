@@ -24,6 +24,10 @@ struct AudioOutput {
         set(kAudioHardwareServiceDeviceProperty_VirtualMainVolume, to: volume)
     }
 
+    func setMuted(_ isMuted: Bool) {
+        set(kAudioDevicePropertyMute, to: UInt32(isMuted ? 1 : 0))
+    }
+
     private func set<T: BitwiseCopyable>(_ selector: AudioObjectPropertySelector, to newValue: T) {
         var address = Self.address(selector, kAudioObjectPropertyScopeOutput)
         guard AudioObjectHasProperty(id, &address) else { return }
