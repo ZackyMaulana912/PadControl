@@ -1,0 +1,73 @@
+/// Turns touch frames into gestures. Knows nothing about AppKit, so it can be tested without a trackpad.
+struct GestureRecognizer {
+    private struct Contact {
+        let id: Int32
+        let x: Float
+        let y: Float
+    }
+
+    private enum State {
+        case idle
+        /// The finger is down but has not moved far enough to tell what it is doing.
+        case undecided(Contact)
+        case sliding(EdgeZone, id: Int32, anchorY: Float)
+        case ignored
+    }
+
+    private var state = State.idle
+
+    mutating func handle(_ frame: TouchFrame) -> [GestureEvent] {
+        guard let touch = frame.singleTouch else { return finish() }
+
+        switch state {
+        case .idle:
+            return begin(touch)
+        case .undecided(let contact):
+            guard contact.id == touch.id else { return finish() + begin(touch) }
+            return decide(touch, from: contact)
+        case .sliding(let zone, let id, let anchorY):
+            guard id == touch.id else { return finish() + begin(touch) }
+            return advance(touch, in: zone, from: anchorY)
+        case .ignored:
+            return []
+        }
+    }
+
+    /// Drops the current gesture, for example when the modifier key is released.
+    mutating func cancel() -> [GestureEvent] {
+        finish()
+    }
+
+    private mutating func begin(_ touch: TouchPoint) -> [GestureEvent] {
+        state = .undecided(Contact(id: touch.id, x: touch.x, y: touch.y))
+        return []
+    }
+
+    private mutating func decide(_ touch: TouchPoint, from contact: Contact) -> [GestureEvent] {
+        let dx = touch.x - contact.x
+        let dy = touch.y - contact.y
+        let threshold = GestureTuning.slideThreshold
+        guard dx * dx + dy * dy > threshold * threshold else { return [] }
+
+        // The zone comes from where the finger landed, not from where it is now.
+        guard let zone = EdgeZone(x: contact.x), abs(dy) >= abs(dx) else {
+            state = .ignored
+            return []
+        }
+        state = .sliding(zone, id: touch.id, anchorY: touch.y)
+        return [.slideBegan(zone)]
+    }
+
+    private mutating func advance(_ touch: TouchPoint, in zone: EdgeZone, from anchorY: Float) -> [GestureEvent] {
+        let steps = ((touch.y - anchorY) / GestureTuning.stepSize).rounded(.towardZero)
+        guard steps != 0 else { return [] }
+        state = .sliding(zone, id: touch.id, anchorY: anchorY + steps * GestureTuning.stepSize)
+        return [.slideMoved(zone, steps: Int(steps))]
+    }
+
+    private mutating func finish() -> [GestureEvent] {
+        defer { state = .idle }
+        if case .sliding = state { return [.slideEnded] }
+        return []
+    }
+}
