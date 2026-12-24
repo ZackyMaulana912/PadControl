@@ -1,9 +1,25 @@
 import AppKit
 
+@MainActor
+protocol HapticFeedback {
+    /// One step of a slide.
+    func step()
+    /// The level reached 0 or 100 percent.
+    func limit()
+}
+
 /// Taps the trackpad. macOS only plays it while a finger rests on the surface.
 @MainActor
-struct HapticEngine {
+struct HapticEngine: HapticFeedback {
     func step() {
-        NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        perform(.alignment)
+    }
+
+    func limit() {
+        perform(.levelChange)
+    }
+
+    private func perform(_ pattern: NSHapticFeedbackManager.FeedbackPattern) {
+        NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
     }
 }
