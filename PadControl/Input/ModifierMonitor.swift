@@ -1,0 +1,39 @@
+import AppKit
+
+/// Reports when the chosen Cmd key goes down or up.
+@MainActor
+final class ModifierMonitor {
+    var key = ModifierKey.right
+    private(set) var isHeld = false
+
+    private var monitors: [Any] = []
+    private var onChange: ((Bool) -> Void)?
+
+    func start(onChange: @escaping (Bool) -> Void) {
+        guard monitors.isEmpty else { return }
+        self.onChange = onChange
+        // The global monitor covers other apps, the local one covers our own windows.
+        let global = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            self?.update(flags: event.modifierFlags.rawValue)
+        }
+        let local = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged) { [weak self] event in
+            self?.update(flags: event.modifierFlags.rawValue)
+            return event
+        }
+        monitors = [global, local].compactMap { $0 }
+    }
+
+    func stop() {
+        monitors.forEach(NSEvent.removeMonitor)
+        monitors = []
+        update(flags: 0)
+        onChange = nil
+    }
+
+    func update(flags: UInt) {
+        let held = key.isHeld(in: flags)
+        guard held != isHeld else { return }
+        isHeld = held
+        onChange?(held)
+    }
+}
