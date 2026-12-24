@@ -42,6 +42,25 @@ struct GestureRecognizerTests {
         #expect(result == [.slideBegan(.left), .slideMoved(.left, steps: 1)])
     }
 
+    private var twoFingers: TouchFrame {
+        TouchFrame(timestamp: 0, touches: [
+            TouchPoint(id: 1, phase: .touching, x: 0.05, y: 0.3),
+            TouchPoint(id: 2, phase: .touching, x: 0.3, y: 0.3),
+        ])
+    }
+
+    @Test func secondFingerEndsTheSlide() {
+        #expect(events([frame(0.05, 0.3), frame(0.05, 0.34), twoFingers]) == [.slideBegan(.left), .slideEnded])
+    }
+
+    @Test func remainingFingerDoesNotStartASlide() {
+        #expect(events([twoFingers, frame(0.05, 0.3), frame(0.05, 0.6)]).isEmpty)
+    }
+
+    @Test func slideWorksAgainAfterAllFingersLift() {
+        #expect(events([twoFingers, lifted(), frame(0.05, 0.3), frame(0.05, 0.34)]) == [.slideBegan(.left)])
+    }
+
     @Test func cancelEndsTheSlideOnce() {
         var recognizer = GestureRecognizer()
         _ = recognizer.handle(frame(0.05, 0.3))
