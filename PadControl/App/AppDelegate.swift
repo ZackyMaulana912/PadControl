@@ -3,9 +3,7 @@ import AppKit
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let reader = TrackpadReader()
-    private let touchLogger = TouchLogger()
-    private let prototype = EdgeSlidePrototype()
+    private let controller = PadController()
 
     static func main() {
         let app = NSApplication.shared
@@ -17,18 +15,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        do {
-            try reader.start { [touchLogger, prototype] frame in
-                touchLogger.log(frame)
-                prototype.handle(frame)
-            }
-            Log.app.notice("trackpad reader started")
-        } catch {
-            Log.app.error("trackpad reader failed: \(String(describing: error), privacy: .public)")
+        // Unit tests load the app, but must not touch the real trackpad.
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        if !AccessibilityPermission.isGranted {
+            AccessibilityPermission.request()
         }
+        controller.start()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        reader.stop()
+        controller.stop()
     }
 }

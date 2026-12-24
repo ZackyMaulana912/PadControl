@@ -1,0 +1,38 @@
+/// Connects the modifier key, the trackpad and the gestures.
+/// The trackpad is only read while the key is held, so the app does no work the rest of the time.
+@MainActor
+final class PadController {
+    private let modifier = ModifierMonitor()
+    private let reader = TrackpadReader()
+    private let session = GestureSession(
+        brightness: BrightnessController(),
+        volume: VolumeController(),
+        haptic: HapticEngine()
+    )
+
+    func start() {
+        modifier.start { [weak self] isHeld in
+            isHeld ? self?.beginReading() : self?.endReading()
+        }
+    }
+
+    func stop() {
+        modifier.stop()
+        endReading()
+    }
+
+    private func beginReading() {
+        do {
+            try reader.start { [session] frame in
+                session.handle(frame)
+            }
+        } catch {
+            Log.trackpad.error("could not read the trackpad: \(String(describing: error), privacy: .public)")
+        }
+    }
+
+    private func endReading() {
+        reader.stop()
+        session.cancel()
+    }
+}
