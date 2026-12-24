@@ -5,6 +5,7 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let reader = TrackpadReader()
     private let touchLogger = TouchLogger()
+    private let prototype = EdgeSlidePrototype()
 
     static func main() {
         let app = NSApplication.shared
@@ -17,8 +18,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         do {
-            try reader.start { [touchLogger] frame in
+            try reader.start { [touchLogger, prototype] frame in
                 touchLogger.log(frame)
+                prototype.handle(frame)
             }
             Log.app.notice("trackpad reader started")
         } catch {
