@@ -26,8 +26,13 @@ final class ModifierMonitor {
     func stop() {
         monitors.forEach(NSEvent.removeMonitor)
         monitors = []
-        update(flags: 0)
+        reset()
         onChange = nil
+    }
+
+    /// Forgets a key that may be released while nobody is listening.
+    func reset() {
+        update(flags: 0)
     }
 
     func update(flags: UInt) {

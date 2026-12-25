@@ -4,6 +4,7 @@
 final class PadController {
     private let modifier = ModifierMonitor()
     private let reader = TrackpadReader()
+    private let systemEvents = SystemEvents()
     private let session = GestureSession(
         brightness: BrightnessController(),
         volume: VolumeController(),
@@ -12,6 +13,7 @@ final class PadController {
     )
 
     func start() {
+        systemEvents.onInterrupt = { [modifier] in modifier.reset() }
         modifier.start { [weak self] isHeld in
             isHeld ? self?.beginReading() : self?.endReading()
         }
