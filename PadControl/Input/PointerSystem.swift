@@ -4,8 +4,12 @@ import CoreGraphics
 @MainActor
 struct PointerSystem {
     var setConnected: (Bool) -> Void
+    var position: () -> CGPoint?
+    var move: (CGPoint) -> Void
 
     static let live = PointerSystem(
-        setConnected: { CGAssociateMouseAndMouseCursorPosition($0 ? 1 : 0) }
+        setConnected: { CGAssociateMouseAndMouseCursorPosition($0 ? 1 : 0) },
+        position: { CGEvent(source: nil)?.location },
+        move: { CGWarpMouseCursorPosition($0) }
     )
 }

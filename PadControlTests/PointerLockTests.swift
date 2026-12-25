@@ -6,13 +6,17 @@ import Testing
 struct PointerLockTests {
     private final class Recorder {
         var connected: [Bool] = []
+        var position = CGPoint(x: 100, y: 100)
+        var moves: [CGPoint] = []
     }
 
     private let recorder = Recorder()
 
     private func makeLock() -> PointerLock {
         PointerLock(system: PointerSystem(
-            setConnected: { [recorder] in recorder.connected.append($0) }
+            setConnected: { [recorder] in recorder.connected.append($0) },
+            position: { [recorder] in recorder.position },
+            move: { [recorder] in recorder.moves.append($0) }
         ))
     }
 
