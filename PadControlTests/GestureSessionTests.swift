@@ -38,6 +38,21 @@ struct GestureSessionTests {
         #expect(haptic.played == ["limit"])
     }
 
+    @Test func pointerUnlocksWhenTheFingerLifts() {
+        let session = makeSession(brightness: FakeLevel(0.5), volume: FakeLevel(0.5))
+        slide(session, x: 0.05, through: [0.3, 0.34])
+        #expect(pointer.isLocked)
+        session.handle(TouchFrame(timestamp: 0, touches: []))
+        #expect(!pointer.isLocked)
+    }
+
+    @Test func pointerUnlocksWhenCmdIsReleased() {
+        let session = makeSession(brightness: FakeLevel(0.5), volume: FakeLevel(0.5))
+        slide(session, x: 0.05, through: [0.3, 0.34])
+        session.cancel()
+        #expect(!pointer.isLocked)
+    }
+
     @Test func nothingHappensWithoutADevice() {
         let volume = FakeLevel(nil)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41])
