@@ -7,7 +7,8 @@ final class PadController {
     private let session = GestureSession(
         brightness: BrightnessController(),
         volume: VolumeController(),
-        haptic: HapticEngine()
+        haptic: HapticEngine(),
+        pointer: PointerLock()
     )
 
     func start() {

@@ -4,19 +4,22 @@ final class GestureSession {
     private let brightness: any LevelControl
     private let volume: any LevelControl
     private let haptic: any HapticFeedback
+    private let pointer: PointerLock
 
     private var recognizer = GestureRecognizer()
     /// Keeps the limit tap from repeating while the finger keeps pushing.
     private var didSignalLimit = false
 
-    init(brightness: any LevelControl, volume: any LevelControl, haptic: any HapticFeedback) {
+    init(brightness: any LevelControl, volume: any LevelControl, haptic: any HapticFeedback, pointer: PointerLock) {
         self.brightness = brightness
         self.volume = volume
         self.haptic = haptic
+        self.pointer = pointer
     }
 
     func handle(_ frame: TouchFrame) {
         recognizer.handle(frame).forEach(perform)
+        pointer.hold()
     }
 
     func cancel() {
@@ -27,10 +30,11 @@ final class GestureSession {
         switch event {
         case .slideBegan:
             didSignalLimit = false
+            pointer.lock()
         case .slideMoved(let zone, let steps):
             move(zone == .left ? brightness : volume, by: steps)
         case .slideEnded:
-            break
+            pointer.unlock()
         }
     }
 

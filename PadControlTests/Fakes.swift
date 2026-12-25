@@ -1,4 +1,10 @@
+import CoreGraphics
 @testable import PadControl
+
+extension PointerSystem {
+    /// Leaves the real pointer alone.
+    static let inert = PointerSystem(setConnected: { _ in }, position: { nil }, move: { _ in })
+}
 
 @MainActor
 final class FakeLevel: LevelControl {

@@ -4,9 +4,10 @@ import Testing
 @MainActor
 struct GestureSessionTests {
     private let haptic = FakeHaptic()
+    private let pointer = PointerLock(system: .inert)
 
     private func makeSession(brightness: FakeLevel, volume: FakeLevel) -> GestureSession {
-        GestureSession(brightness: brightness, volume: volume, haptic: haptic)
+        GestureSession(brightness: brightness, volume: volume, haptic: haptic, pointer: pointer)
     }
 
     private func slide(_ session: GestureSession, x: Float, through ys: [Float]) {
