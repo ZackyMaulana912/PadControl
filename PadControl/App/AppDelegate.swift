@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = PadController()
+    private var terminationSignal: TerminationSignal?
 
     static func main() {
         let app = NSApplication.shared
@@ -20,6 +21,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if !AccessibilityPermission.isGranted {
             AccessibilityPermission.request()
         }
+        terminationSignal = TerminationSignal()
         controller.start()
     }
 
