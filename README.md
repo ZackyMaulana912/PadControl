@@ -4,7 +4,7 @@ A macOS menu bar app that turns the trackpad edges into brightness and volume sl
 
 ## Status
 
-In development. Brightness and volume work. The pointer still moves while you slide.
+In development. Brightness and volume work, and the pointer stays still while you slide.
 
 ## Gestures
 
