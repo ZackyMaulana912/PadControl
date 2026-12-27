@@ -39,7 +39,7 @@ final class GestureSession {
         case .slideEnded:
             pointer.unlock()
             watchdog.stop()
-        case .cornerDoubleTapped:
+        case .cornerTouchBegan, .cornerTouchEnded, .cornerDoubleTapped:
             break
         }
     }

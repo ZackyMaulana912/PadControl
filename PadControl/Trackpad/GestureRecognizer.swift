@@ -61,7 +61,7 @@ struct GestureRecognizer {
 
     private mutating func begin(_ touch: TouchPoint, at time: Double) -> [GestureEvent] {
         state = .undecided(Contact(id: touch.id, x: touch.x, y: touch.y, startedAt: time))
-        return []
+        return CornerZone.contains(x: touch.x, y: touch.y) ? [.cornerTouchBegan] : []
     }
 
     private mutating func decide(_ touch: TouchPoint, from contact: Contact) -> [GestureEvent] {
@@ -74,10 +74,10 @@ struct GestureRecognizer {
         // The zone comes from where the finger landed, not from where it is now.
         guard let zone = EdgeZone(x: contact.x), abs(dy) >= abs(dx) else {
             state = .ignored
-            return []
+            return endCornerTouch(contact)
         }
         state = .sliding(zone, id: touch.id, anchorY: touch.y)
-        return [.slideBegan(zone)]
+        return endCornerTouch(contact) + [.slideBegan(zone)]
     }
 
     private mutating func advance(_ touch: TouchPoint, in zone: EdgeZone, from anchorY: Float) -> [GestureEvent] {
@@ -89,7 +89,17 @@ struct GestureRecognizer {
 
     private mutating func finish() -> [GestureEvent] {
         defer { state = .idle }
-        if case .sliding = state { return [.slideEnded] }
-        return []
+        switch state {
+        case .sliding:
+            return [.slideEnded]
+        case .undecided(let contact):
+            return endCornerTouch(contact)
+        case .idle, .ignored:
+            return []
+        }
+    }
+
+    private func endCornerTouch(_ contact: Contact) -> [GestureEvent] {
+        CornerZone.contains(x: contact.x, y: contact.y) ? [.cornerTouchEnded] : []
     }
 }
