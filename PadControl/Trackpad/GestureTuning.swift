@@ -7,5 +7,9 @@ enum GestureTuning {
     static let cornerBottom: Float = 0.80
     /// A finger that travels further than this is sliding, not tapping.
     static let slideThreshold: Float = 0.03
+    /// A finger that stays down longer than this is resting, not tapping.
+    static let tapDuration = 0.2
+    /// The second tap has to land this soon after the first one lifts.
+    static let doubleTapGap = 0.3
     static let stepSize: Float = 1.0 / 16.0
 }
