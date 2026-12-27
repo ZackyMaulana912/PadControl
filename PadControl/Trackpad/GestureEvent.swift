@@ -4,4 +4,5 @@ enum GestureEvent: Equatable, Sendable {
     /// Positive steps go up, negative steps go down.
     case slideMoved(EdgeZone, steps: Int)
     case slideEnded
+    case cornerDoubleTapped
 }

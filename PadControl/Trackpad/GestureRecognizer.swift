@@ -16,11 +16,13 @@ struct GestureRecognizer {
     }
 
     private var state = State.idle
+    private var doubleTap = DoubleTapDetector()
 
     mutating func handle(_ frame: TouchFrame) -> [GestureEvent] {
-        guard !frame.touchesOnSurface.isEmpty else { return finish() }
+        guard !frame.touchesOnSurface.isEmpty else { return lift(at: frame.timestamp) }
         guard let touch = frame.singleTouch else {
             let events = finish()
+            doubleTap.reset()
             // Lifting one of two fingers must not start a slide.
             state = .ignored
             return events
@@ -40,9 +42,21 @@ struct GestureRecognizer {
         }
     }
 
+    private mutating func lift(at time: Double) -> [GestureEvent] {
+        guard case .undecided(let contact) = state else { return finish() }
+        let events = finish()
+        guard CornerZone.contains(x: contact.x, y: contact.y) else {
+            doubleTap.reset()
+            return events
+        }
+        let isDoubleTap = doubleTap.touchLifted(startedAt: contact.startedAt, endedAt: time)
+        return isDoubleTap ? events + [.cornerDoubleTapped] : events
+    }
+
     /// Drops the current gesture, for example when the modifier key is released.
     mutating func cancel() -> [GestureEvent] {
-        finish()
+        doubleTap.reset()
+        return finish()
     }
 
     private mutating func begin(_ touch: TouchPoint, at time: Double) -> [GestureEvent] {
@@ -56,6 +70,7 @@ struct GestureRecognizer {
         let threshold = GestureTuning.slideThreshold
         guard dx * dx + dy * dy > threshold * threshold else { return [] }
 
+        doubleTap.reset()
         // The zone comes from where the finger landed, not from where it is now.
         guard let zone = EdgeZone(x: contact.x), abs(dy) >= abs(dx) else {
             state = .ignored
