@@ -36,4 +36,8 @@ final class FakeHaptic: HapticFeedback {
     func limit() {
         played.append("limit")
     }
+
+    func confirm() {
+        played.append("confirm")
+    }
 }

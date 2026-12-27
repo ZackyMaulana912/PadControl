@@ -6,6 +6,8 @@ protocol HapticFeedback {
     func step()
     /// The level reached 0 or 100 percent.
     func limit()
+    /// A screenshot was triggered.
+    func confirm()
 }
 
 /// Taps the trackpad. macOS only plays it while a finger rests on the surface.
@@ -16,6 +18,10 @@ struct HapticEngine: HapticFeedback {
     }
 
     func limit() {
+        perform(.levelChange)
+    }
+
+    func confirm() {
         perform(.levelChange)
     }
 

@@ -6,6 +6,7 @@ final class GestureSession {
     private let haptic: any HapticFeedback
     private let pointer: PointerLock
     private let onCornerTouch: (Bool) -> Void
+    private let onScreenshot: () -> Void
     private let watchdog = Watchdog(timeout: 1)
 
     private var recognizer = GestureRecognizer()
@@ -17,13 +18,15 @@ final class GestureSession {
         volume: any LevelControl,
         haptic: any HapticFeedback,
         pointer: PointerLock,
-        onCornerTouch: @escaping (Bool) -> Void
+        onCornerTouch: @escaping (Bool) -> Void,
+        onScreenshot: @escaping () -> Void
     ) {
         self.brightness = brightness
         self.volume = volume
         self.haptic = haptic
         self.pointer = pointer
         self.onCornerTouch = onCornerTouch
+        self.onScreenshot = onScreenshot
     }
 
     func handle(_ frame: TouchFrame) {
@@ -52,7 +55,8 @@ final class GestureSession {
         case .cornerTouchEnded:
             onCornerTouch(false)
         case .cornerDoubleTapped:
-            break
+            haptic.confirm()
+            onScreenshot()
         }
     }
 

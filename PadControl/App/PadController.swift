@@ -13,7 +13,8 @@ final class PadController {
         pointer: PointerLock(),
         onCornerTouch: { [clickBlocker] isTouching in
             isTouching ? clickBlocker.touchBegan() : clickBlocker.touchEnded()
-        }
+        },
+        onScreenshot: { ScreenshotTrigger().fire(.clipboard) }
     )
 
     func start() {
