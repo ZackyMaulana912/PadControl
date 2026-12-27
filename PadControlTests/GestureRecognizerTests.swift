@@ -61,6 +61,30 @@ struct GestureRecognizerTests {
         #expect(events([twoFingers, lifted(), frame(0.05, 0.3), frame(0.05, 0.34)]) == [.slideBegan(.left)])
     }
 
+    @Test func doubleTapInTheCorner() {
+        let result = events([
+            frame(0.9, 0.9, at: 1.0), lifted(at: 1.1),
+            frame(0.9, 0.9, at: 1.2, id: 2), lifted(at: 1.3),
+        ])
+        #expect(result == [.cornerDoubleTapped])
+    }
+
+    @Test func doubleTapElsewhereIsIgnored() {
+        let result = events([
+            frame(0.5, 0.5, at: 1.0), lifted(at: 1.1),
+            frame(0.5, 0.5, at: 1.2), lifted(at: 1.3),
+        ])
+        #expect(result.isEmpty)
+    }
+
+    @Test func releasingCmdBetweenTapsStartsOver() {
+        var recognizer = GestureRecognizer()
+        var result = recognizer.handle(frame(0.9, 0.9, at: 1.0)) + recognizer.handle(lifted(at: 1.1))
+        result += recognizer.cancel()
+        result += recognizer.handle(frame(0.9, 0.9, at: 1.2)) + recognizer.handle(lifted(at: 1.3))
+        #expect(result.isEmpty)
+    }
+
     @Test func cancelEndsTheSlideOnce() {
         var recognizer = GestureRecognizer()
         _ = recognizer.handle(frame(0.05, 0.3))
