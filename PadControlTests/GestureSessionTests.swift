@@ -66,6 +66,17 @@ struct GestureSessionTests {
         #expect(!pointer.isLocked)
     }
 
+    @Test func cornerDoubleTapTakesOneScreenshot() {
+        let session = makeSession(brightness: FakeLevel(0.5), volume: FakeLevel(0.5))
+        let finger = TouchPoint(id: 1, phase: .touching, x: 0.9, y: 0.9)
+        for (time, touches) in [(1.0, [finger]), (1.1, []), (1.2, [finger]), (1.3, [])] {
+            session.handle(TouchFrame(timestamp: time, touches: touches))
+        }
+        #expect(recorder.screenshots == 1)
+        #expect(recorder.cornerTouches == [true, false, true, false])
+        #expect(haptic.played == ["confirm"])
+    }
+
     @Test func nothingHappensWithoutADevice() {
         let volume = FakeLevel(nil)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41])
