@@ -4,6 +4,7 @@ struct GestureRecognizer {
         let id: Int32
         let x: Float
         let y: Float
+        let startedAt: Double
     }
 
     private enum State {
@@ -27,12 +28,12 @@ struct GestureRecognizer {
 
         switch state {
         case .idle:
-            return begin(touch)
+            return begin(touch, at: frame.timestamp)
         case .undecided(let contact):
-            guard contact.id == touch.id else { return finish() + begin(touch) }
+            guard contact.id == touch.id else { return finish() + begin(touch, at: frame.timestamp) }
             return decide(touch, from: contact)
         case .sliding(let zone, let id, let anchorY):
-            guard id == touch.id else { return finish() + begin(touch) }
+            guard id == touch.id else { return finish() + begin(touch, at: frame.timestamp) }
             return advance(touch, in: zone, from: anchorY)
         case .ignored:
             return []
@@ -44,8 +45,8 @@ struct GestureRecognizer {
         finish()
     }
 
-    private mutating func begin(_ touch: TouchPoint) -> [GestureEvent] {
-        state = .undecided(Contact(id: touch.id, x: touch.x, y: touch.y))
+    private mutating func begin(_ touch: TouchPoint, at time: Double) -> [GestureEvent] {
+        state = .undecided(Contact(id: touch.id, x: touch.x, y: touch.y, startedAt: time))
         return []
     }
 
