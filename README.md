@@ -4,7 +4,7 @@ A macOS menu bar app that turns the trackpad edges into brightness and volume sl
 
 ## Status
 
-In development. Brightness and volume work, and the pointer stays still while you slide.
+In development. Brightness, volume and screenshots work. There is no menu or settings window yet.
 
 ## Gestures
 
@@ -14,12 +14,13 @@ Hold the right Cmd key and use one finger:
 |---|---|
 | Slide along the left edge | Brightness |
 | Slide along the right edge | Volume |
+| Double tap the top right corner | Copy a screenshot to the clipboard |
 
 The trackpad taps once per step and harder at 0 and 100 percent.
 
 ## Permission
 
-PadControl needs Accessibility permission to notice the Cmd key. Allow it under System Settings > Privacy & Security > Accessibility, then reopen the app.
+PadControl needs Accessibility permission to notice the Cmd key and press the screenshot shortcut. Allow it under System Settings > Privacy & Security > Accessibility, then reopen the app.
 
 ## Requirements
 
