@@ -85,6 +85,20 @@ struct GestureRecognizerTests {
         #expect(result.isEmpty)
     }
 
+    @Test func slideFromTheCornerChangesVolume() {
+        let result = events([frame(0.95, 0.95, at: 1.0), frame(0.95, 0.91, at: 1.05), frame(0.95, 0.84, at: 1.1)])
+        #expect(result == [.slideBegan(.right), .slideMoved(.right, steps: -1)])
+    }
+
+    @Test func slideBetweenTapsStartsOver() {
+        let result = events([
+            frame(0.95, 0.95, at: 1.0), lifted(at: 1.05),
+            frame(0.95, 0.95, at: 1.1), frame(0.95, 0.91, at: 1.12), lifted(at: 1.15),
+            frame(0.95, 0.95, at: 1.2), lifted(at: 1.25),
+        ])
+        #expect(result == [.slideBegan(.right), .slideEnded])
+    }
+
     @Test func cancelEndsTheSlideOnce() {
         var recognizer = GestureRecognizer()
         _ = recognizer.handle(frame(0.05, 0.3))
