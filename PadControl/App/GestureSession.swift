@@ -5,17 +5,25 @@ final class GestureSession {
     private let volume: any LevelControl
     private let haptic: any HapticFeedback
     private let pointer: PointerLock
+    private let onCornerTouch: (Bool) -> Void
     private let watchdog = Watchdog(timeout: 1)
 
     private var recognizer = GestureRecognizer()
     /// Keeps the limit tap from repeating while the finger keeps pushing.
     private var didSignalLimit = false
 
-    init(brightness: any LevelControl, volume: any LevelControl, haptic: any HapticFeedback, pointer: PointerLock) {
+    init(
+        brightness: any LevelControl,
+        volume: any LevelControl,
+        haptic: any HapticFeedback,
+        pointer: PointerLock,
+        onCornerTouch: @escaping (Bool) -> Void
+    ) {
         self.brightness = brightness
         self.volume = volume
         self.haptic = haptic
         self.pointer = pointer
+        self.onCornerTouch = onCornerTouch
     }
 
     func handle(_ frame: TouchFrame) {
@@ -39,7 +47,11 @@ final class GestureSession {
         case .slideEnded:
             pointer.unlock()
             watchdog.stop()
-        case .cornerTouchBegan, .cornerTouchEnded, .cornerDoubleTapped:
+        case .cornerTouchBegan:
+            onCornerTouch(true)
+        case .cornerTouchEnded:
+            onCornerTouch(false)
+        case .cornerDoubleTapped:
             break
         }
     }

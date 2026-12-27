@@ -7,7 +7,7 @@ struct GestureSessionTests {
     private let pointer = PointerLock(system: .inert)
 
     private func makeSession(brightness: FakeLevel, volume: FakeLevel) -> GestureSession {
-        GestureSession(brightness: brightness, volume: volume, haptic: haptic, pointer: pointer)
+        GestureSession(brightness: brightness, volume: volume, haptic: haptic, pointer: pointer, onCornerTouch: { _ in })
     }
 
     private func slide(_ session: GestureSession, x: Float, through ys: [Float]) {

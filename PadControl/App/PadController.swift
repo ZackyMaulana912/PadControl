@@ -5,11 +5,15 @@ final class PadController {
     private let modifier = ModifierMonitor()
     private let reader = TrackpadReader()
     private let systemEvents = SystemEvents()
-    private let session = GestureSession(
+    private let clickBlocker = ClickBlocker()
+    private lazy var session = GestureSession(
         brightness: BrightnessController(),
         volume: VolumeController(),
         haptic: HapticEngine(),
-        pointer: PointerLock()
+        pointer: PointerLock(),
+        onCornerTouch: { [clickBlocker] isTouching in
+            isTouching ? clickBlocker.touchBegan() : clickBlocker.touchEnded()
+        }
     )
 
     func start() {
