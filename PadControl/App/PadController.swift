@@ -26,6 +26,10 @@ final class PadController {
     /// Starts or stops listening to match the current settings.
     func refresh() {
         guard settings.isEnabled else { return stop() }
+        if modifier.key != settings.modifierKey {
+            modifier.reset()
+            modifier.key = settings.modifierKey
+        }
         modifier.start { [weak self] isHeld in
             isHeld ? self?.beginReading() : self?.endReading()
         }
