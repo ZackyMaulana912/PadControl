@@ -30,7 +30,8 @@ final class PadController {
             hasPermission: AccessibilityPermission.isGranted,
             hasTrackpad: reader.isAvailable,
             hasBrightness: brightness.read() != nil,
-            hasVolume: volume.read() != nil
+            hasVolume: volume.read() != nil,
+            hasScreenshotShortcut: ScreenshotShortcut.isOn(for: settings.screenshotTarget)
         )
     }
 

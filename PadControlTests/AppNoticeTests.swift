@@ -2,13 +2,27 @@ import Testing
 @testable import PadControl
 
 struct AppNoticeTests {
+    private func notices(whenAllAre works: Bool) -> [AppNotice] {
+        AppNotice.current(
+            hasPermission: works,
+            hasTrackpad: works,
+            hasBrightness: works,
+            hasVolume: works,
+            hasScreenshotShortcut: works
+        )
+    }
+
     @Test func quietWhenEverythingWorks() {
-        let notices = AppNotice.current(hasPermission: true, hasTrackpad: true, hasBrightness: true, hasVolume: true)
-        #expect(notices.isEmpty)
+        #expect(notices(whenAllAre: true).isEmpty)
     }
 
     @Test func listsEveryProblem() {
-        let notices = AppNotice.current(hasPermission: false, hasTrackpad: false, hasBrightness: false, hasVolume: false)
-        #expect(notices == [.needsAccessibility, .trackpadUnavailable, .brightnessUnavailable, .volumeUnavailable])
+        #expect(notices(whenAllAre: false) == [
+            .needsAccessibility,
+            .trackpadUnavailable,
+            .brightnessUnavailable,
+            .volumeUnavailable,
+            .screenshotShortcutOff,
+        ])
     }
 }

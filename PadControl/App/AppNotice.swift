@@ -4,6 +4,7 @@ enum AppNotice: Equatable {
     case trackpadUnavailable
     case brightnessUnavailable
     case volumeUnavailable
+    case screenshotShortcutOff
 
     var title: String {
         switch self {
@@ -11,6 +12,7 @@ enum AppNotice: Equatable {
         case .trackpadUnavailable: "Built-in trackpad not found"
         case .brightnessUnavailable: "Built-in display brightness is not available"
         case .volumeUnavailable: "This sound output has no volume control"
+        case .screenshotShortcutOff: "The macOS screenshot shortcut is turned off"
         }
     }
 
@@ -18,13 +20,15 @@ enum AppNotice: Equatable {
         hasPermission: Bool,
         hasTrackpad: Bool,
         hasBrightness: Bool,
-        hasVolume: Bool
+        hasVolume: Bool,
+        hasScreenshotShortcut: Bool
     ) -> [AppNotice] {
         var notices: [AppNotice] = []
         if !hasPermission { notices.append(.needsAccessibility) }
         if !hasTrackpad { notices.append(.trackpadUnavailable) }
         if !hasBrightness { notices.append(.brightnessUnavailable) }
         if !hasVolume { notices.append(.volumeUnavailable) }
+        if !hasScreenshotShortcut { notices.append(.screenshotShortcutOff) }
         return notices
     }
 }
