@@ -5,6 +5,7 @@ final class PadController {
     private let settings: SettingsStore
     private let modifier = ModifierMonitor()
     private let reader = TrackpadReader()
+    private let activity = ResponsiveActivity()
     private let systemEvents = SystemEvents()
     private let clickBlocker = ClickBlocker()
     private let brightness = BrightnessController()
@@ -57,6 +58,7 @@ final class PadController {
     }
 
     private func beginReading() {
+        activity.begin()
         do {
             try reader.start { [session, modifier] frame in
                 if session.isIdle { modifier.resetIfReleased() }
@@ -71,5 +73,6 @@ final class PadController {
     private func endReading() {
         reader.stop()
         session.cancel()
+        activity.end()
     }
 }
