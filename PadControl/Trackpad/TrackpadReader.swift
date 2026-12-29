@@ -10,38 +10,58 @@ final class TrackpadReader {
         case deviceFailed(Int32)
     }
 
-    private var api: MultitouchAPI?
-    private var trackpad: BuiltInTrackpad?
+    private struct Connection {
+        let api: MultitouchAPI
+        let trackpad: BuiltInTrackpad
+    }
+
+    /// Finding the trackpad takes longer than starting it, so the result is kept.
+    private var connection: Connection?
+    private var isRunning = false
 
     /// False when the private framework or the trackpad is missing.
     var isAvailable: Bool {
-        trackpad != nil || MultitouchAPI().flatMap(BuiltInTrackpad.init) != nil
+        (try? connect()) != nil
     }
 
     func start(onFrame: @escaping @MainActor (TouchFrame) -> Void) throws(StartError) {
-        guard trackpad == nil else { return }
-        guard let api = MultitouchAPI() else { throw .frameworkUnavailable }
-        guard let trackpad = BuiltInTrackpad(api: api) else { throw .trackpadNotFound }
+        guard !isRunning else { return }
+        let connection = try connect()
+        let device = connection.trackpad.device
 
         frameHandler.withLock { $0 = onFrame }
-        api.registerCallback(trackpad.device, receiveFrame)
-        let status = api.start(trackpad.device, 0)
+        connection.api.registerCallback(device, receiveFrame)
+        let status = connection.api.start(device, 0)
         guard status == 0 else {
-            api.unregisterCallback(trackpad.device, receiveFrame)
+            connection.api.unregisterCallback(device, receiveFrame)
             frameHandler.withLock { $0 = nil }
+            disconnect()
             throw .deviceFailed(status)
         }
-        self.api = api
-        self.trackpad = trackpad
+        isRunning = true
     }
 
     func stop() {
-        guard let api, let trackpad else { return }
-        api.unregisterCallback(trackpad.device, receiveFrame)
-        _ = api.stop(trackpad.device)
+        guard isRunning, let connection else { return }
+        connection.api.unregisterCallback(connection.trackpad.device, receiveFrame)
+        _ = connection.api.stop(connection.trackpad.device)
         frameHandler.withLock { $0 = nil }
-        self.api = nil
-        self.trackpad = nil
+        isRunning = false
+    }
+
+    /// Forgets the trackpad, so the next start looks for it again.
+    func disconnect() {
+        stop()
+        connection = nil
+    }
+
+    private func connect() throws(StartError) -> Connection {
+        if let connection { return connection }
+        guard let api = MultitouchAPI() else { throw .frameworkUnavailable }
+        guard let trackpad = BuiltInTrackpad(api: api) else { throw .trackpadNotFound }
+        let connection = Connection(api: api, trackpad: trackpad)
+        self.connection = connection
+        return connection
     }
 }
 
