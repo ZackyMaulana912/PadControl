@@ -15,6 +15,13 @@ final class SystemEvents {
         ] {
             center.addObserver(self, selector: #selector(interrupted), name: name, object: nil)
         }
+        // Plugging in a display moves the pointer, so a slide in progress has to end.
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(interrupted),
+            name: NSApplication.didChangeScreenParametersNotification,
+            object: nil
+        )
         for name in [NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
             center.addObserver(self, selector: #selector(resumed), name: name, object: nil)
         }
