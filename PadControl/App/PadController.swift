@@ -36,7 +36,7 @@ final class PadController {
 
     /// Starts or stops listening to match the current settings.
     func refresh() {
-        guard settings.isEnabled else { return stop() }
+        guard settings.isEnabled, AccessibilityPermission.isGranted else { return stop() }
         if modifier.key != settings.modifierKey {
             modifier.reset()
             modifier.key = settings.modifierKey

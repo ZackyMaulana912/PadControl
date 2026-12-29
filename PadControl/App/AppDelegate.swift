@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let settings = SettingsStore()
     private lazy var controller = PadController(settings: settings)
     private var statusItem: StatusItemController?
+    private var permissionObserver: PermissionObserver?
     private var terminationSignal: TerminationSignal?
 
     static func main() {
@@ -26,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         terminationSignal = TerminationSignal()
         statusItem = StatusItemController(settings: settings) { [controller] in controller.notices }
         settings.onChange = { [weak self] in self?.applySettings() }
+        permissionObserver = PermissionObserver { [weak self] in self?.applySettings() }
         applySettings()
         LoginItem.setUpOnce(settings)
     }
