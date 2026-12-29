@@ -16,8 +16,10 @@ struct AudioOutput {
         return AudioOutput(id: device)
     }
 
+    /// Nil when the volume cannot be changed, as with many HDMI displays.
     var volume: Float? {
-        value(kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: kAudioObjectPropertyScopeOutput, initial: 0)
+        guard isSettable(kAudioHardwareServiceDeviceProperty_VirtualMainVolume) else { return nil }
+        return value(kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: kAudioObjectPropertyScopeOutput, initial: 0)
     }
 
     func setVolume(_ volume: Float) {
@@ -26,6 +28,13 @@ struct AudioOutput {
 
     func setMuted(_ isMuted: Bool) {
         set(kAudioDevicePropertyMute, to: UInt32(isMuted ? 1 : 0))
+    }
+
+    private func isSettable(_ selector: AudioObjectPropertySelector) -> Bool {
+        var address = Self.address(selector, kAudioObjectPropertyScopeOutput)
+        var isSettable: DarwinBoolean = false
+        let status = AudioObjectIsPropertySettable(id, &address, &isSettable)
+        return status == noErr && isSettable.boolValue
     }
 
     private func set<T: BitwiseCopyable>(_ selector: AudioObjectPropertySelector, to newValue: T) {
