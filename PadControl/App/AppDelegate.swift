@@ -4,6 +4,7 @@ import AppKit
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = PadController()
+    private var statusItem: StatusItemController?
     private var terminationSignal: TerminationSignal?
 
     static func main() {
@@ -22,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AccessibilityPermission.request()
         }
         terminationSignal = TerminationSignal()
+        statusItem = StatusItemController()
         controller.start()
     }
 
