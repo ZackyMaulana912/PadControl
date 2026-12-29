@@ -51,6 +51,13 @@ struct GestureSessionTests {
         #expect(haptic.played == ["limit"])
     }
 
+    @Test func pushingPastTheLimitWritesNothing() {
+        let volume = FakeLevel(1)
+        slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41, 0.48])
+        #expect(volume.writes.isEmpty)
+        #expect(haptic.played == ["limit"])
+    }
+
     @Test func pointerUnlocksWhenTheFingerLifts() {
         let session = makeSession(brightness: FakeLevel(0.5), volume: FakeLevel(0.5))
         slide(session, x: 0.05, through: [0.3, 0.34])

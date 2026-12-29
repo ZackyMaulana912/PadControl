@@ -67,7 +67,7 @@ final class GestureSession {
     private func move(_ control: any LevelControl, by steps: Int) {
         guard let current = control.read() else { return }
         let next = LevelStep(from: current, steps: steps)
-        control.write(next.level)
+        if next.level != current { control.write(next.level) }
 
         if !next.isAtLimit {
             haptic.step()
