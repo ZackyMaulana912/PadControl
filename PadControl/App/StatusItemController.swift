@@ -4,11 +4,13 @@ import AppKit
 @MainActor
 final class StatusItemController: NSObject, NSMenuDelegate {
     private let settings: SettingsStore
+    private let notices: () -> [AppNotice]
     private let settingsWindow: SettingsWindowController
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    init(settings: SettingsStore) {
+    init(settings: SettingsStore, notices: @escaping () -> [AppNotice]) {
         self.settings = settings
+        self.notices = notices
         settingsWindow = SettingsWindowController(settings: settings)
         super.init()
         let icon = NSImage(named: "MenuBarIcon")
@@ -26,6 +28,16 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        let notices = notices()
+        for notice in notices {
+            if notice == .needsAccessibility {
+                _ = add(notice.title, #selector(openAccessibility), to: menu)
+            } else {
+                // Without an action macOS shows the line as plain gray text.
+                menu.addItem(withTitle: notice.title, action: nil, keyEquivalent: "")
+            }
+        }
+        if !notices.isEmpty { menu.addItem(.separator()) }
         let toggle = add("Enable Gestures", #selector(toggleEnabled), to: menu)
         toggle.state = settings.isEnabled ? .on : .off
         _ = add("Settings...", #selector(openSettings), key: ",", to: menu)
@@ -35,6 +47,11 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     @objc private func toggleEnabled() {
         settings.isEnabled.toggle()
+    }
+
+    @objc private func openAccessibility() {
+        AccessibilityPermission.request()
+        AccessibilityPermission.openSystemSettings()
     }
 
     @objc private func openSettings() {

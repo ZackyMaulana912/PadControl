@@ -7,9 +7,11 @@ final class PadController {
     private let reader = TrackpadReader()
     private let systemEvents = SystemEvents()
     private let clickBlocker = ClickBlocker()
+    private let brightness = BrightnessController()
+    private let volume = VolumeController()
     private lazy var session = GestureSession(
-        brightness: BrightnessController(),
-        volume: VolumeController(),
+        brightness: brightness,
+        volume: volume,
         haptic: HapticEngine(isOn: { [settings] in settings.isHapticOn }),
         pointer: PointerLock(),
         onCornerTouch: { [clickBlocker] isTouching in
@@ -21,6 +23,15 @@ final class PadController {
     init(settings: SettingsStore) {
         self.settings = settings
         systemEvents.onInterrupt = { [modifier] in modifier.reset() }
+    }
+
+    var notices: [AppNotice] {
+        AppNotice.current(
+            hasPermission: AccessibilityPermission.isGranted,
+            hasTrackpad: reader.isAvailable,
+            hasBrightness: brightness.read() != nil,
+            hasVolume: volume.read() != nil
+        )
     }
 
     /// Starts or stops listening to match the current settings.

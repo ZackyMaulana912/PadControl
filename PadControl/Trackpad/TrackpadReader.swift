@@ -13,6 +13,11 @@ final class TrackpadReader {
     private var api: MultitouchAPI?
     private var trackpad: BuiltInTrackpad?
 
+    /// False when the private framework or the trackpad is missing.
+    var isAvailable: Bool {
+        trackpad != nil || MultitouchAPI().flatMap(BuiltInTrackpad.init) != nil
+    }
+
     func start(onFrame: @escaping @MainActor (TouchFrame) -> Void) throws(StartError) {
         guard trackpad == nil else { return }
         guard let api = MultitouchAPI() else { throw .frameworkUnavailable }

@@ -24,7 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AccessibilityPermission.request()
         }
         terminationSignal = TerminationSignal()
-        statusItem = StatusItemController(settings: settings)
+        statusItem = StatusItemController(settings: settings) { [controller] in controller.notices }
         settings.onChange = { [weak self] in self?.applySettings() }
         applySettings()
         LoginItem.setUpOnce(settings)
