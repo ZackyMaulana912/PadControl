@@ -21,6 +21,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Unit tests load the app, but must not touch the real trackpad.
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        guard !SingleInstance.isAlreadyRunning else {
+            Log.app.notice("another copy is already running")
+            return NSApplication.shared.terminate(nil)
+        }
         if !AccessibilityPermission.isGranted {
             AccessibilityPermission.request()
         }
