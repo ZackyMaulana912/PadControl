@@ -58,7 +58,9 @@ final class PadController {
 
     private func beginReading() {
         do {
-            try reader.start { [session] frame in
+            try reader.start { [session, modifier] frame in
+                if session.isIdle { modifier.resetIfReleased() }
+                guard modifier.isHeld else { return }
                 session.handle(frame)
             }
         } catch {

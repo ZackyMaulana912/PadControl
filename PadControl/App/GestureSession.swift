@@ -29,6 +29,10 @@ final class GestureSession {
         self.onScreenshot = onScreenshot
     }
 
+    var isIdle: Bool {
+        recognizer.isIdle
+    }
+
     func handle(_ frame: TouchFrame) {
         recognizer.handle(frame).forEach(perform)
         pointer.hold()

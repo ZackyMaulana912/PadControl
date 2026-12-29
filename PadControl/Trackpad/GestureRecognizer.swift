@@ -18,6 +18,12 @@ struct GestureRecognizer {
     private var state = State.idle
     private var doubleTap = DoubleTapDetector()
 
+    /// True when no finger is being followed.
+    var isIdle: Bool {
+        if case .idle = state { return true }
+        return false
+    }
+
     mutating func handle(_ frame: TouchFrame) -> [GestureEvent] {
         guard !frame.touchesOnSurface.isEmpty else { return lift(at: frame.timestamp) }
         guard let touch = frame.singleTouch else {

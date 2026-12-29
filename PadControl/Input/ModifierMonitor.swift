@@ -1,4 +1,5 @@
 import AppKit
+import CoreGraphics
 
 /// Reports when the chosen Cmd key goes down or up.
 @MainActor
@@ -33,6 +34,13 @@ final class ModifierMonitor {
     /// Forgets a key that may be released while nobody is listening.
     func reset() {
         update(flags: 0)
+    }
+
+    /// Password fields can hide key events, so a release may never arrive. Compares with the real keyboard state.
+    func resetIfReleased(
+        isCommandDown: Bool = CGEventSource.flagsState(.combinedSessionState).contains(.maskCommand)
+    ) {
+        if isHeld, !isCommandDown { reset() }
     }
 
     func update(flags: UInt) {
