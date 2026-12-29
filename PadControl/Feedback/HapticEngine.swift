@@ -13,6 +13,8 @@ protocol HapticFeedback {
 /// Taps the trackpad. macOS only plays it while a finger rests on the surface.
 @MainActor
 struct HapticEngine: HapticFeedback {
+    let isOn: () -> Bool
+
     func step() {
         perform(.alignment)
     }
@@ -26,6 +28,7 @@ struct HapticEngine: HapticFeedback {
     }
 
     private func perform(_ pattern: NSHapticFeedbackManager.FeedbackPattern) {
+        guard isOn() else { return }
         NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
     }
 }

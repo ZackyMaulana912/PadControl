@@ -10,7 +10,7 @@ final class PadController {
     private lazy var session = GestureSession(
         brightness: BrightnessController(),
         volume: VolumeController(),
-        haptic: HapticEngine(),
+        haptic: HapticEngine(isOn: { [settings] in settings.isHapticOn }),
         pointer: PointerLock(),
         onCornerTouch: { [clickBlocker] isTouching in
             isTouching ? clickBlocker.touchBegan() : clickBlocker.touchEnded()
