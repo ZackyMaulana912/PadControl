@@ -28,6 +28,10 @@ final class ClickBlocker {
             let swallows = filter.swallowsMouseUp()
             disableIfDone()
             return swallows
+        case .tapDisabledByTimeout:
+            // macOS turns a tap off when the app answers too slowly.
+            if let tap, !filter.isDone(at: now) { CGEvent.tapEnable(tap: tap, enable: true) }
+            return false
         default:
             return false
         }
