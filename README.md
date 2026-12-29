@@ -2,10 +2,6 @@
 
 A macOS menu bar app that turns the trackpad edges into brightness and volume sliders.
 
-## Status
-
-In development. Gestures, the menu bar item and settings work. Sleep, sound output changes and external displays still need work.
-
 ## Gestures
 
 Hold the right Cmd key and use one finger:
@@ -32,12 +28,24 @@ PadControl needs Accessibility permission to notice the Cmd key and press the sc
 - A Mac with a built-in Force Touch trackpad
 - Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen)
 
-## Build
+## Install
 
 ```bash
-xcodegen generate
-xcodebuild -project PadControl.xcodeproj -scheme PadControl -configuration Debug -derivedDataPath build build
-open build/Build/Products/Debug/PadControl.app
+bash scripts/install.sh
+```
+
+This builds the app, copies it to the Applications folder and opens it. macOS asks for Accessibility permission again after every install, because the app is signed locally.
+
+## Limits
+
+- Brightness only covers the built-in display.
+- Sound outputs without their own volume control, such as many HDMI displays, cannot be changed. The menu says so when that happens.
+- Only the built-in trackpad works.
+
+If the gestures stop working, reset the permission and allow PadControl again:
+
+```bash
+tccutil reset Accessibility com.zackymaulana.padcontrol
 ```
 
 ## Logs
