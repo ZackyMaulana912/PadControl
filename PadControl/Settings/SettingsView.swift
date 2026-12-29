@@ -1,0 +1,28 @@
+import SwiftUI
+
+struct SettingsView: View {
+    @Bindable var settings: SettingsStore
+
+    var body: some View {
+        Form {
+            Section("Gestures") {
+                Toggle("Enable gestures", isOn: $settings.isEnabled)
+                Picker("Hold", selection: $settings.modifierKey) {
+                    Text("Right Cmd").tag(ModifierKey.right)
+                    Text("Left Cmd").tag(ModifierKey.left)
+                    Text("Either Cmd").tag(ModifierKey.either)
+                }
+                Toggle("Tap the trackpad on each step", isOn: $settings.isHapticOn)
+            }
+            Section("Screenshot") {
+                Picker("Save to", selection: $settings.screenshotTarget) {
+                    Text("Clipboard").tag(ScreenshotTarget.clipboard)
+                    Text("File").tag(ScreenshotTarget.file)
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(width: 400)
+        .fixedSize()
+    }
+}
