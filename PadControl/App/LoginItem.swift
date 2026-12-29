@@ -7,6 +7,13 @@ enum LoginItem {
         SMAppService.mainApp.status == .enabled
     }
 
+    /// Turns it on once for an installed copy. After that the user's choice stays.
+    static func setUpOnce(_ settings: SettingsStore) {
+        let isInstalled = Bundle.main.bundlePath.hasPrefix("/Applications/")
+        guard isInstalled, settings.claimLoginSetup() else { return }
+        set(true)
+    }
+
     static func set(_ isOn: Bool) {
         do {
             if isOn {

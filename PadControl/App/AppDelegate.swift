@@ -27,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = StatusItemController(settings: settings)
         settings.onChange = { [weak self] in self?.applySettings() }
         applySettings()
+        LoginItem.setUpOnce(settings)
     }
 
     private func applySettings() {

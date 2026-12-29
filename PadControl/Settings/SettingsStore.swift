@@ -10,6 +10,7 @@ final class SettingsStore {
         static let modifierKey = "modifierKey"
         static let screenshotTarget = "screenshotTarget"
         static let isHapticOn = "isHapticOn"
+        static let didSetUpLogin = "didSetUpLogin"
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -27,6 +28,13 @@ final class SettingsStore {
         modifierKey = defaults.string(forKey: Key.modifierKey).flatMap(ModifierKey.init) ?? .right
         screenshotTarget = defaults.string(forKey: Key.screenshotTarget).flatMap(ScreenshotTarget.init) ?? .clipboard
         isHapticOn = defaults.object(forKey: Key.isHapticOn) as? Bool ?? true
+    }
+
+    /// Returns true only the first time it is called.
+    func claimLoginSetup() -> Bool {
+        guard !defaults.bool(forKey: Key.didSetUpLogin) else { return false }
+        defaults.set(true, forKey: Key.didSetUpLogin)
+        return true
     }
 
     private func save(_ value: Any, _ key: String) {

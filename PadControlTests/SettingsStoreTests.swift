@@ -44,6 +44,13 @@ struct SettingsStoreTests {
         }
     }
 
+    @Test func loginSetupHappensOnce() throws {
+        try withDefaults { defaults in
+            #expect(SettingsStore(defaults: defaults).claimLoginSetup())
+            #expect(!SettingsStore(defaults: defaults).claimLoginSetup())
+        }
+    }
+
     @Test func reportsChanges() throws {
         try withDefaults { defaults in
             let store = SettingsStore(defaults: defaults)
