@@ -30,6 +30,7 @@ final class TrackpadReader {
         let device = connection.trackpad.device
 
         frameHandler.withLock { $0 = onFrame }
+        frameFilter.withLock { $0 = FrameFilter() }
         connection.api.registerCallback(device, receiveFrame)
         let status = connection.api.start(device, 0)
         guard status == 0 else {
@@ -68,6 +69,8 @@ final class TrackpadReader {
 /// The C callback cannot capture context, so the handler lives here.
 private let frameHandler = Mutex<(@MainActor (TouchFrame) -> Void)?>(nil)
 
+private let frameFilter = Mutex(FrameFilter())
+
 /// Runs on a MultitouchSupport thread. Copies the data before leaving it.
 private func receiveFrame(
     device: MultitouchAPI.Device?,
@@ -77,6 +80,7 @@ private func receiveFrame(
     frameNumber: Int32
 ) -> Int32 {
     let frame = RawTouchDecoder.decode(touches, count: Int(count), timestamp: timestamp)
+    guard frameFilter.withLock({ $0.passes(frame) }) else { return 0 }
     // The main queue keeps frames in order, which separate tasks would not guarantee.
     DispatchQueue.main.async {
         frameHandler.withLock { $0 }?(frame)
