@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Bindable var settings: SettingsStore
+    @State private var opensAtLogin = LoginItem.isOn
 
     var body: some View {
         Form {
@@ -19,6 +20,15 @@ struct SettingsView: View {
                     Text("Clipboard").tag(ScreenshotTarget.clipboard)
                     Text("File").tag(ScreenshotTarget.file)
                 }
+            }
+            Section("General") {
+                Toggle("Open at login", isOn: $opensAtLogin)
+                    .onChange(of: opensAtLogin) { _, isOn in
+                        guard isOn != LoginItem.isOn else { return }
+                        LoginItem.set(isOn)
+                        // macOS can refuse, so show what really happened.
+                        opensAtLogin = LoginItem.isOn
+                    }
             }
         }
         .formStyle(.grouped)
