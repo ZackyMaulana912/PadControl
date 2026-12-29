@@ -15,7 +15,7 @@ final class PadController {
         onCornerTouch: { [clickBlocker] isTouching in
             isTouching ? clickBlocker.touchBegan() : clickBlocker.touchEnded()
         },
-        onScreenshot: { ScreenshotTrigger().fire(.clipboard) }
+        onScreenshot: { [settings] in ScreenshotTrigger().fire(settings.screenshotTarget) }
     )
 
     init(settings: SettingsStore) {
