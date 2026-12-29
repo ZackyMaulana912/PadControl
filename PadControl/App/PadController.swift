@@ -23,6 +23,10 @@ final class PadController {
     init(settings: SettingsStore) {
         self.settings = settings
         systemEvents.onInterrupt = { [modifier] in modifier.reset() }
+        systemEvents.onResume = { [modifier, reader] in
+            modifier.reset()
+            reader.disconnect()
+        }
     }
 
     var notices: [AppNotice] {
