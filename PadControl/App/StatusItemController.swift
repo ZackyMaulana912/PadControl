@@ -3,9 +3,11 @@ import AppKit
 /// The menu bar icon and its menu. The menu is built when it opens, so nothing runs in between.
 @MainActor
 final class StatusItemController: NSObject, NSMenuDelegate {
+    private let settings: SettingsStore
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
 
-    override init() {
+    init(settings: SettingsStore) {
+        self.settings = settings
         super.init()
         let icon = NSImage(named: "MenuBarIcon")
         icon?.isTemplate = true
@@ -18,7 +20,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
+        let toggle = add("Enable Gestures", #selector(toggleEnabled), to: menu)
+        toggle.state = settings.isEnabled ? .on : .off
+        menu.addItem(.separator())
         menu.addItem(withTitle: "Quit PadControl", action: #selector(NSApplication.terminate), keyEquivalent: "q")
+    }
+
+    @objc private func toggleEnabled() {
+        settings.isEnabled.toggle()
     }
 
     private func add(_ title: String, _ action: Selector, key: String = "", to menu: NSMenu) -> NSMenuItem {

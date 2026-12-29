@@ -2,6 +2,7 @@
 /// The trackpad is only read while the key is held, so the app does no work the rest of the time.
 @MainActor
 final class PadController {
+    private let settings: SettingsStore
     private let modifier = ModifierMonitor()
     private let reader = TrackpadReader()
     private let systemEvents = SystemEvents()
@@ -17,8 +18,14 @@ final class PadController {
         onScreenshot: { ScreenshotTrigger().fire(.clipboard) }
     )
 
-    func start() {
+    init(settings: SettingsStore) {
+        self.settings = settings
         systemEvents.onInterrupt = { [modifier] in modifier.reset() }
+    }
+
+    /// Starts or stops listening to match the current settings.
+    func refresh() {
+        guard settings.isEnabled else { return stop() }
         modifier.start { [weak self] isHeld in
             isHeld ? self?.beginReading() : self?.endReading()
         }

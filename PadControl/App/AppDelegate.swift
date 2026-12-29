@@ -3,7 +3,8 @@ import AppKit
 @main
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let controller = PadController()
+    private let settings = SettingsStore()
+    private lazy var controller = PadController(settings: settings)
     private var statusItem: StatusItemController?
     private var terminationSignal: TerminationSignal?
 
@@ -23,8 +24,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             AccessibilityPermission.request()
         }
         terminationSignal = TerminationSignal()
-        statusItem = StatusItemController()
-        controller.start()
+        statusItem = StatusItemController(settings: settings)
+        settings.onChange = { [weak self] in self?.applySettings() }
+        applySettings()
+    }
+
+    private func applySettings() {
+        controller.refresh()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
