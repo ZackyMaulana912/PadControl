@@ -1,9 +1,10 @@
 import AppKit
 
-/// Reports when the Mac sleeps or another user takes over the screen.
+/// Reports when the Mac sleeps, wakes, or hands the screen to another user.
 @MainActor
 final class SystemEvents {
     var onInterrupt: (() -> Void)?
+    var onResume: (() -> Void)?
 
     init() {
         let center = NSWorkspace.shared.notificationCenter
@@ -14,9 +15,16 @@ final class SystemEvents {
         ] {
             center.addObserver(self, selector: #selector(interrupted), name: name, object: nil)
         }
+        for name in [NSWorkspace.didWakeNotification, NSWorkspace.sessionDidBecomeActiveNotification] {
+            center.addObserver(self, selector: #selector(resumed), name: name, object: nil)
+        }
     }
 
     @objc private func interrupted() {
         onInterrupt?()
+    }
+
+    @objc private func resumed() {
+        onResume?()
     }
 }
