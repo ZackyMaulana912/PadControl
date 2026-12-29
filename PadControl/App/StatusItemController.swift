@@ -18,6 +18,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         item.menu = menu
     }
 
+    func refresh() {
+        item.button?.appearsDisabled = !settings.isEnabled
+    }
+
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         let toggle = add("Enable Gestures", #selector(toggleEnabled), to: menu)

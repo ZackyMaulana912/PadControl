@@ -31,6 +31,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func applySettings() {
         controller.refresh()
+        statusItem?.refresh()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
