@@ -4,7 +4,7 @@ A macOS menu bar app that turns the trackpad edges into brightness and volume sl
 
 ## Status
 
-In development. Brightness, volume and screenshots work. There is no menu or settings window yet.
+In development. Gestures, the menu bar item and settings work. Sleep, sound output changes and external displays still need work.
 
 ## Gestures
 
@@ -18,9 +18,13 @@ Hold the right Cmd key and use one finger:
 
 The trackpad taps once per step and harder at 0 and 100 percent.
 
+## Settings
+
+Click the menu bar icon and choose Settings to pick the Cmd key, send screenshots to a file, turn off the trackpad taps, or change whether PadControl opens at login. A copy in the Applications folder turns on open at login the first time it runs.
+
 ## Permission
 
-PadControl needs Accessibility permission to notice the Cmd key and press the screenshot shortcut. Allow it under System Settings > Privacy & Security > Accessibility, then reopen the app.
+PadControl needs Accessibility permission to notice the Cmd key and press the screenshot shortcut. Allow it under System Settings > Privacy & Security > Accessibility. The gestures start working right away.
 
 ## Requirements
 
