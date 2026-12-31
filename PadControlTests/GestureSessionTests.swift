@@ -51,6 +51,19 @@ struct GestureSessionTests {
         #expect(haptic.played == ["limit"])
     }
 
+    @Test func fastSlideTakesEveryStep() {
+        let volume = FakeLevel(0.5)
+        slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.54])
+        #expect(volume.steps == [1, 1, 1])
+        #expect(volume.level == 0.6875)
+    }
+
+    @Test func turningBackFromTheLimitWorks() {
+        let volume = FakeLevel(0.9375)
+        slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41, 0.33])
+        #expect(volume.steps == [1, -1])
+    }
+
     @Test func pushingPastTheLimitStepsOnce() {
         let volume = FakeLevel(1)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41, 0.48])
