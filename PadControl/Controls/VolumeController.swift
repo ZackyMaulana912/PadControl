@@ -6,9 +6,6 @@ struct VolumeController: LevelControl {
     }
 
     func step(up: Bool) {
-        guard let output = AudioOutput.current(), let current = output.volume else { return }
-        let level = LevelStep(from: current, steps: up ? 1 : -1).level
-        output.setVolume(level)
-        output.setMuted(level == 0)
+        MediaKeyboard.press(up ? .volumeUp : .volumeDown)
     }
 }
