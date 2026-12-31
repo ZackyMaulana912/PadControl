@@ -2,33 +2,21 @@ import AppKit
 
 @MainActor
 protocol HapticFeedback {
-    /// One step of a slide.
-    func step()
-    /// The level reached 0 or 100 percent.
-    func limit()
-    /// A screenshot was triggered.
-    func confirm()
+    /// Every tap feels the same.
+    func tap()
 }
 
-/// Taps the trackpad. macOS only plays it while a finger rests on the surface.
+/// Taps the trackpad.
 @MainActor
 struct HapticEngine: HapticFeedback {
     let isOn: () -> Bool
+    let actuator: TrackpadActuator
 
-    func step() {
-        perform(.alignment)
-    }
-
-    func limit() {
-        perform(.levelChange)
-    }
-
-    func confirm() {
-        perform(.levelChange)
-    }
-
-    private func perform(_ pattern: NSHapticFeedbackManager.FeedbackPattern) {
+    func tap() {
         guard isOn() else { return }
-        NSHapticFeedbackManager.defaultPerformer.perform(pattern, performanceTime: .now)
+        if !actuator.play(GestureTuning.tapPattern) {
+            // Weaker, but does not depend on a private framework.
+            NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now)
+        }
     }
 }

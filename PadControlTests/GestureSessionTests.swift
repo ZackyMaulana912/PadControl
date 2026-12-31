@@ -34,7 +34,7 @@ struct GestureSessionTests {
         slide(makeSession(brightness: brightness, volume: volume), x: 0.05, through: [0.3, 0.34, 0.41])
         #expect(brightness.level == 0.5625)
         #expect(volume.steps.isEmpty)
-        #expect(haptic.played == ["step"])
+        #expect(haptic.taps == 1)
     }
 
     @Test func rightEdgeChangesVolume() {
@@ -48,7 +48,7 @@ struct GestureSessionTests {
         let volume = FakeLevel(0.9375)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41, 0.48, 0.55])
         #expect(volume.level == 1)
-        #expect(haptic.played == ["limit"])
+        #expect(haptic.taps == 1)
     }
 
     @Test func fastSlideTakesEveryStep() {
@@ -68,7 +68,7 @@ struct GestureSessionTests {
         let volume = FakeLevel(1)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41, 0.48])
         #expect(volume.steps == [1])
-        #expect(haptic.played == ["limit"])
+        #expect(haptic.taps == 1)
     }
 
     @Test func pointerUnlocksWhenTheFingerLifts() {
@@ -94,13 +94,13 @@ struct GestureSessionTests {
         }
         #expect(recorder.screenshots == 1)
         #expect(recorder.cornerTouches == [true, false, true, false])
-        #expect(haptic.played == ["confirm"])
+        #expect(haptic.taps == 1)
     }
 
     @Test func nothingHappensWithoutADevice() {
         let volume = FakeLevel(nil)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41])
         #expect(volume.steps.isEmpty)
-        #expect(haptic.played.isEmpty)
+        #expect(haptic.taps == 0)
     }
 }

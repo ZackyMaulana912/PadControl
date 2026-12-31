@@ -61,7 +61,7 @@ final class GestureSession {
         case .cornerTouchEnded:
             onCornerTouch(false)
         case .cornerDoubleTapped:
-            haptic.confirm()
+            haptic.tap()
             onScreenshot()
         }
     }
@@ -76,7 +76,7 @@ final class GestureSession {
         for _ in 0..<max(next.distance, 1) {
             control.step(up: steps > 0)
         }
-        next.isAtLimit ? haptic.limit() : haptic.step()
+        haptic.tap()
         didSignalLimit = next.isAtLimit
     }
 }

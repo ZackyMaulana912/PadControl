@@ -5,6 +5,7 @@ final class PadController {
     private let settings: SettingsStore
     private let modifier = ModifierMonitor()
     private let reader = TrackpadReader()
+    private let actuator = TrackpadActuator()
     private let activity = ResponsiveActivity()
     private let systemEvents = SystemEvents()
     private let clickBlocker = ClickBlocker()
@@ -13,7 +14,7 @@ final class PadController {
     private lazy var session = GestureSession(
         brightness: brightness,
         volume: volume,
-        haptic: HapticEngine(isOn: { [settings] in settings.isHapticOn }),
+        haptic: HapticEngine(isOn: { [settings] in settings.isHapticOn }, actuator: actuator),
         pointer: PointerLock(),
         onCornerTouch: { [clickBlocker] isTouching in
             isTouching ? clickBlocker.touchBegan() : clickBlocker.touchEnded()

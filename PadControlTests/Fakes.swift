@@ -27,17 +27,9 @@ final class FakeLevel: LevelControl {
 
 @MainActor
 final class FakeHaptic: HapticFeedback {
-    private(set) var played: [String] = []
+    private(set) var taps = 0
 
-    func step() {
-        played.append("step")
-    }
-
-    func limit() {
-        played.append("limit")
-    }
-
-    func confirm() {
-        played.append("confirm")
+    func tap() {
+        taps += 1
     }
 }
