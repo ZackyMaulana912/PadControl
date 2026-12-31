@@ -9,7 +9,7 @@ extension PointerSystem {
 @MainActor
 final class FakeLevel: LevelControl {
     var level: Float?
-    private(set) var writes: [Float] = []
+    private(set) var steps: [Int] = []
 
     init(_ level: Float?) {
         self.level = level
@@ -19,9 +19,9 @@ final class FakeLevel: LevelControl {
         level
     }
 
-    func write(_ level: Float) {
-        self.level = level
-        writes.append(level)
+    func step(up: Bool) {
+        steps.append(up ? 1 : -1)
+        level = level.map { LevelStep(from: $0, steps: up ? 1 : -1).level }
     }
 }
 

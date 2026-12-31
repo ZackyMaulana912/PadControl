@@ -4,10 +4,14 @@ struct LevelStep: Equatable {
 
     let level: Float
     let isAtLimit: Bool
+    /// How many steps the level really moved. Smaller than asked near a limit.
+    let distance: Int
 
     init(from current: Float, steps: Int) {
-        let target = (current * Self.count).rounded() + Float(steps)
+        let start = (current * Self.count).rounded()
+        let target = start + Float(steps)
         let clamped = min(max(target, 0), Self.count)
+        distance = Int(abs(clamped - start))
         level = clamped / Self.count
         isAtLimit = clamped == 0 || clamped == Self.count
     }

@@ -21,8 +21,8 @@ struct BrightnessController: LevelControl {
         return get(display, &level) == 0 ? level : nil
     }
 
-    func write(_ level: Float) {
-        guard let set, let display = BuiltInDisplay.find() else { return }
-        _ = set(display, level)
+    func step(up: Bool) {
+        guard let set, let current = read(), let display = BuiltInDisplay.find() else { return }
+        _ = set(display, LevelStep(from: current, steps: up ? 1 : -1).level)
     }
 }

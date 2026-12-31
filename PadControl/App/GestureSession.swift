@@ -12,6 +12,7 @@ final class GestureSession {
     private var recognizer = GestureRecognizer()
     /// Keeps the limit tap from repeating while the finger keeps pushing.
     private var didSignalLimit = false
+    private var level: Float?
 
     init(
         brightness: any LevelControl,
@@ -47,6 +48,7 @@ final class GestureSession {
         switch event {
         case .slideBegan:
             didSignalLimit = false
+            level = nil
             pointer.lock()
             watchdog.start { [weak self] in self?.cancel() }
         case .slideMoved(let zone, let steps):
@@ -65,15 +67,16 @@ final class GestureSession {
     }
 
     private func move(_ control: any LevelControl, by steps: Int) {
-        guard let current = control.read() else { return }
+        // macOS applies steps a moment later, so the slide keeps its own count after the first read.
+        guard let current = level ?? control.read() else { return }
         let next = LevelStep(from: current, steps: steps)
-        if next.level != current { control.write(next.level) }
+        level = next.level
+        guard !(next.isAtLimit && didSignalLimit) else { return }
 
-        if !next.isAtLimit {
-            haptic.step()
-        } else if !didSignalLimit {
-            haptic.limit()
+        for _ in 0..<max(next.distance, 1) {
+            control.step(up: steps > 0)
         }
+        next.isAtLimit ? haptic.limit() : haptic.step()
         didSignalLimit = next.isAtLimit
     }
 }

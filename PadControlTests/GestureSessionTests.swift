@@ -33,7 +33,7 @@ struct GestureSessionTests {
         let brightness = FakeLevel(0.5), volume = FakeLevel(0.5)
         slide(makeSession(brightness: brightness, volume: volume), x: 0.05, through: [0.3, 0.34, 0.41])
         #expect(brightness.level == 0.5625)
-        #expect(volume.writes.isEmpty)
+        #expect(volume.steps.isEmpty)
         #expect(haptic.played == ["step"])
     }
 
@@ -41,7 +41,7 @@ struct GestureSessionTests {
         let brightness = FakeLevel(0.5), volume = FakeLevel(0.5)
         slide(makeSession(brightness: brightness, volume: volume), x: 0.95, through: [0.6, 0.56, 0.49])
         #expect(volume.level == 0.4375)
-        #expect(brightness.writes.isEmpty)
+        #expect(brightness.steps.isEmpty)
     }
 
     @Test func limitTapPlaysOnce() {
@@ -51,10 +51,10 @@ struct GestureSessionTests {
         #expect(haptic.played == ["limit"])
     }
 
-    @Test func pushingPastTheLimitWritesNothing() {
+    @Test func pushingPastTheLimitStepsOnce() {
         let volume = FakeLevel(1)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41, 0.48])
-        #expect(volume.writes.isEmpty)
+        #expect(volume.steps == [1])
         #expect(haptic.played == ["limit"])
     }
 
@@ -87,7 +87,7 @@ struct GestureSessionTests {
     @Test func nothingHappensWithoutADevice() {
         let volume = FakeLevel(nil)
         slide(makeSession(brightness: FakeLevel(0.5), volume: volume), x: 0.95, through: [0.3, 0.34, 0.41])
-        #expect(volume.writes.isEmpty)
+        #expect(volume.steps.isEmpty)
         #expect(haptic.played.isEmpty)
     }
 }
