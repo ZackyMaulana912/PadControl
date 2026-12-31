@@ -22,7 +22,6 @@ struct BrightnessController: LevelControl {
     }
 
     func step(up: Bool) {
-        guard let set, let current = read(), let display = BuiltInDisplay.find() else { return }
-        _ = set(display, LevelStep(from: current, steps: up ? 1 : -1).level)
+        MediaKeyboard.press(up ? .brightnessUp : .brightnessDown)
     }
 }
