@@ -2,6 +2,8 @@ import CoreFoundation
 
 /// The MultitouchSupport functions PadControl needs. Nil when any of them is missing.
 struct MultitouchAPI {
+    static let path = "/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport"
+
     typealias Device = UnsafeMutableRawPointer
     typealias FrameCallback = @convention(c) (Device?, UnsafeRawPointer?, Int32, Double, Int32) -> Int32
 
@@ -19,9 +21,8 @@ struct MultitouchAPI {
     let stop: Stop
 
     init?() {
-        let path = "/System/Library/PrivateFrameworks/MultitouchSupport.framework/MultitouchSupport"
         guard
-            let library = DynamicLibrary(path: path),
+            let library = DynamicLibrary(path: Self.path),
             let createList = library.function("MTDeviceCreateList", as: CreateList.self),
             let isBuiltIn = library.function("MTDeviceIsBuiltIn", as: IsBuiltIn.self),
             let register = library.function("MTRegisterContactFrameCallback", as: SetCallback.self),
