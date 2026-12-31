@@ -22,26 +22,11 @@ struct AudioOutput {
         return value(kAudioHardwareServiceDeviceProperty_VirtualMainVolume, scope: kAudioObjectPropertyScopeOutput, initial: 0)
     }
 
-    func setVolume(_ volume: Float) {
-        set(kAudioHardwareServiceDeviceProperty_VirtualMainVolume, to: volume)
-    }
-
-    func setMuted(_ isMuted: Bool) {
-        set(kAudioDevicePropertyMute, to: UInt32(isMuted ? 1 : 0))
-    }
-
     private func isSettable(_ selector: AudioObjectPropertySelector) -> Bool {
         var address = Self.address(selector, kAudioObjectPropertyScopeOutput)
         var isSettable: DarwinBoolean = false
         let status = AudioObjectIsPropertySettable(id, &address, &isSettable)
         return status == noErr && isSettable.boolValue
-    }
-
-    private func set<T: BitwiseCopyable>(_ selector: AudioObjectPropertySelector, to newValue: T) {
-        var address = Self.address(selector, kAudioObjectPropertyScopeOutput)
-        guard AudioObjectHasProperty(id, &address) else { return }
-        var value = newValue
-        AudioObjectSetPropertyData(id, &address, 0, nil, UInt32(MemoryLayout<T>.size), &value)
     }
 
     private func value<T: BitwiseCopyable>(
