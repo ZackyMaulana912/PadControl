@@ -25,9 +25,10 @@ final class PadController {
     init(settings: SettingsStore) {
         self.settings = settings
         systemEvents.onInterrupt = { [modifier] in modifier.reset() }
-        systemEvents.onResume = { [modifier, reader] in
+        systemEvents.onResume = { [modifier, reader, actuator] in
             modifier.reset()
             reader.disconnect()
+            actuator.disconnect()
         }
     }
 
@@ -60,6 +61,7 @@ final class PadController {
 
     private func beginReading() {
         activity.begin()
+        if settings.isHapticOn { actuator.prepare() }
         do {
             try reader.start { [session, modifier] frame in
                 if session.isIdle { modifier.resetIfReleased() }
