@@ -25,7 +25,7 @@ final class SettingsStore {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         isEnabled = defaults.object(forKey: Key.isEnabled) as? Bool ?? true
-        modifierKey = defaults.string(forKey: Key.modifierKey).flatMap(ModifierKey.init) ?? .right
+        modifierKey = defaults.string(forKey: Key.modifierKey).flatMap(ModifierKey.init) ?? .either
         screenshotTarget = defaults.string(forKey: Key.screenshotTarget).flatMap(ScreenshotTarget.init) ?? .clipboard
         isHapticOn = defaults.object(forKey: Key.isHapticOn) as? Bool ?? true
     }

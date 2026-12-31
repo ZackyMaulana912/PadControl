@@ -15,7 +15,7 @@ struct SettingsStoreTests {
         try withDefaults { defaults in
             let store = SettingsStore(defaults: defaults)
             #expect(store.isEnabled)
-            #expect(store.modifierKey == .right)
+            #expect(store.modifierKey == .either)
             #expect(store.screenshotTarget == .clipboard)
             #expect(store.isHapticOn)
         }
@@ -25,13 +25,13 @@ struct SettingsStoreTests {
         try withDefaults { defaults in
             let store = SettingsStore(defaults: defaults)
             store.isEnabled = false
-            store.modifierKey = .either
+            store.modifierKey = .right
             store.screenshotTarget = .file
             store.isHapticOn = false
 
             let reloaded = SettingsStore(defaults: defaults)
             #expect(!reloaded.isEnabled)
-            #expect(reloaded.modifierKey == .either)
+            #expect(reloaded.modifierKey == .right)
             #expect(reloaded.screenshotTarget == .file)
             #expect(!reloaded.isHapticOn)
         }
@@ -40,7 +40,7 @@ struct SettingsStoreTests {
     @Test func unknownValuesFallBackToDefaults() throws {
         try withDefaults { defaults in
             defaults.set("banana", forKey: "modifierKey")
-            #expect(SettingsStore(defaults: defaults).modifierKey == .right)
+            #expect(SettingsStore(defaults: defaults).modifierKey == .either)
         }
     }
 

@@ -9,9 +9,9 @@ struct SettingsView: View {
             Section("Gestures") {
                 Toggle("Enable gestures", isOn: $settings.isEnabled)
                 Picker("Hold", selection: $settings.modifierKey) {
+                    Text("Either Cmd").tag(ModifierKey.either)
                     Text("Right Cmd").tag(ModifierKey.right)
                     Text("Left Cmd").tag(ModifierKey.left)
-                    Text("Either Cmd").tag(ModifierKey.either)
                 }
                 Toggle("Tap the trackpad on each step", isOn: $settings.isHapticOn)
             }
