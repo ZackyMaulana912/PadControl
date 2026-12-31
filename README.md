@@ -4,7 +4,7 @@ A macOS menu bar app that turns the trackpad edges into brightness and volume sl
 
 ## Gestures
 
-Hold the right Cmd key and use one finger:
+Hold either Cmd key and use one finger:
 
 | Gesture | Action |
 |---|---|
@@ -12,7 +12,7 @@ Hold the right Cmd key and use one finger:
 | Slide along the right edge | Volume |
 | Double tap the top right corner | Copy a screenshot to the clipboard |
 
-The trackpad taps once per step and harder at 0 and 100 percent.
+The trackpad taps once per step, and macOS shows its usual brightness or volume indicator.
 
 ## Settings
 
@@ -20,7 +20,7 @@ Click the menu bar icon and choose Settings to pick the Cmd key, send screenshot
 
 ## Permission
 
-PadControl needs Accessibility permission to notice the Cmd key and press the screenshot shortcut. Allow it under System Settings > Privacy & Security > Accessibility. The gestures start working right away.
+PadControl needs Accessibility permission to notice the Cmd key and press the brightness, volume and screenshot keys. Allow it under System Settings > Privacy & Security > Accessibility. The gestures start working right away.
 
 ## Requirements
 
